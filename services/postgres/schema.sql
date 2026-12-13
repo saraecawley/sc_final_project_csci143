@@ -59,8 +59,7 @@ CREATE TABLE credentials (
 COMMIT;
 
 -- IDX A: 20 newest tweets
-CREATE INDEX tweets_created_at_idx ON tweets(created_at, id_tweets)
-    WHERE created_at IS NOT NULL;
+CREATE INDEX tweets_created_at_idx ON tweets(created_at, id_tweets);
 
 -- IDX B: text search
 CREATE INDEX tweets_text_rum_idx ON tweets
