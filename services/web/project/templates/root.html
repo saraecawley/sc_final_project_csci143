@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+  {% for tweet in tweets %}
+    <div>
+      <b>{{ tweet.screen_name }}</b> · {{ tweet.created_at }}
+      <p>{{ tweet.text }}</p>
+    </div>
+  {% endfor %}
+  {% if page > 1 %}<a href="/?page={{ page - 1 }}">Previous</a>{% endif %}
+  {% if tweets|length == 20 %}<a href="/?page={{ page + 1 }}">Next</a>{% endif %}
+{% endblock %}
