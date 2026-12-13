@@ -2,7 +2,15 @@
 <html>
 <head><title>SC's Twitter Clone</title></head>
 <body>
-  <nav><a href="/">Home</a></nav>
+  <nav>
+    <a href="/">Home</a>
+    {% if session.username %}
+      <a href="/logout">Log out</a>
+    {% else %}
+      <a href="/login">Log in</a>
+      <a href="/create_account">Create account</a>
+    {% endif %}
+  </nav>
   {% block content %}{% endblock %}
 </body>
 </html>

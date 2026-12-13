@@ -1,12 +1,14 @@
-from flask import Flask, render_template, request, send_from_directory
+from flask import Flask, render_template, request, send_from_directory, redirect, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.config.from_object("project.config.Config")
 db = SQLAlchemy(app)
 
-
+# ROUTE /
 @app.route("/")
 def root():
     page = max(request.args.get("page", 1, type=int), 1)
@@ -19,6 +21,57 @@ def root():
     """), {"offset": (page - 1) * 20}).fetchall()
     return render_template("root.html", tweets=tweets, page=page)
 
+# ROUTE /create_account
+@app.route("/create_account", methods=["GET", "POST"])
+def create_account():
+    if request.method == "GET":
+        return render_template("create_account.html")
+
+    username = request.form["username"]
+    password = request.form["password"]
+    if not username or not password:
+        return render_template("create_account.html", error="Username and password are required.")
+    if password != request.form["password2"]:
+        return render_template("create_account.html", error="Passwords do not match.")
+
+    try:
+        id_users = db.session.execute(text("""
+            INSERT INTO users (screen_name) VALUES (:username) RETURNING id_users
+        """), {"username": username}).scalar()
+        db.session.execute(text("""
+            INSERT INTO credentials (id_users, username, password)
+            VALUES (:id_users, :username, :password)
+        """), {"id_users": id_users, "username": username,
+               "password": generate_password_hash(password)})
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return render_template("create_account.html", error="That username is already taken.")
+
+    return redirect("/login")
+
+# ROUTE /login
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+    row = db.session.execute(text("""
+        SELECT id_users, password FROM credentials WHERE username = :username
+    """), {"username": request.form["username"]}).first()
+
+    if row is None or not check_password_hash(row.password, request.form["password"]):
+        return render_template("login.html", error="Incorrect username or password.")
+
+    session["id_users"] = row.id_users
+    session["username"] = request.form["username"]
+    return redirect("/")
+
+# ROUTE /logout
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
 
 @app.route("/static/<path:filename>")
 def staticfiles(filename):
