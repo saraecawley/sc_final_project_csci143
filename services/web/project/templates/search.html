@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+  <form action="/search">
+    <input name="q" value="{{ q }}" placeholder="Search">
+    <button type="submit">Search</button>
+  </form>
+  {% for tweet in tweets %}
+    <div>
+      <b>{{ tweet.screen_name }}</b> · {{ tweet.created_at }}
+      <p>{{ tweet.text }}</p>
+    </div>
+  {% endfor %}
+  {% if q %}
+  {% if q and not tweets %}<p>No results for "{{ q }}".</p>{% endif %}
+    {% if page > 1 %}<a href="/search?q={{ q|urlencode }}&page={{ page - 1 }}">Previous</a>{% endif %}
+    {% if tweets|length == 20 %}<a href="/search?q={{ q|urlencode }}&page={{ page + 1 }}">Next</a>{% endif %}
+  {% endif %}
+{% endblock %}

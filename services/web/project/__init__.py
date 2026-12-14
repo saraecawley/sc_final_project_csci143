@@ -3,6 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
+from markupsafe import Markup, escape
 
 app = Flask(__name__)
 app.config.from_object("project.config.Config")
@@ -91,6 +92,32 @@ def create_message():
     """), {"id_users": session["id_users"], "text": message})
     db.session.commit()
     return redirect("/")
+
+# ROUTE /search
+def highlight(s):
+    return Markup(str(escape(s)).replace("[[[", "<mark>").replace("]]]", "</mark>"))
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "").strip()
+    page = max(request.args.get("page", 1, type=int), 1)
+    if not q:
+        return render_template("search.html", q=q, tweets=[], page=page)
+
+    rows = db.session.execute(text("""
+        SELECT users.screen_name, tweets.created_at,
+               ts_headline('english', tweets.text, plainto_tsquery('english', :q),
+                           'StartSel=[[[, StopSel=]]], HighlightAll=true') AS text
+        FROM tweets
+        JOIN users USING (id_users)
+        WHERE to_tsvector('english', tweets.text) @@ plainto_tsquery('english', :q)
+        ORDER BY to_tsvector('english', tweets.text) <=> plainto_tsquery('english', :q)
+        LIMIT 20 OFFSET :offset
+    """), {"q": q, "offset": (page - 1) * 20}).fetchall()
+
+    tweets = [{"screen_name": r.screen_name, "created_at": r.created_at,
+               "text": highlight(r.text)} for r in rows]
+    return render_template("search.html", q=q, tweets=tweets, page=page)
 
 @app.route("/static/<path:filename>")
 def staticfiles(filename):
