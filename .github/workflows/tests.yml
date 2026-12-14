@@ -29,9 +29,9 @@ jobs:
         run: docker compose -f docker-compose.prod.yml up -d --build
       - name: Pages load through nginx
         run: |
-          for i in $(seq 1 30); do curl -fs http://localhost:8084/ > /dev/null && break; sleep 2; done
-          curl -fsS http://localhost:8084/ > /dev/null
-          curl -fsS "http://localhost:8084/search?q=test" > /dev/null
+          for i in $(seq 1 30); do curl -fs http://localhost:11303/ > /dev/null && break; sleep 2; done
+          curl -fsS http://localhost:11303/ > /dev/null
+          curl -fsS "http://localhost:11303/search?q=test" > /dev/null
       - name: Logs on failure
         if: failure()
         run: docker compose -f docker-compose.prod.yml logs
