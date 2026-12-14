@@ -1,3 +1,4 @@
+import re
 from flask import Flask, render_template, request, send_from_directory, redirect, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
@@ -117,7 +118,21 @@ def search():
 
     tweets = [{"screen_name": r.screen_name, "created_at": r.created_at,
                "text": highlight(r.text)} for r in rows]
-    return render_template("search.html", q=q, tweets=tweets, page=page)
+    words = re.findall(r"\w+", q.lower())
+    corrected = []
+    for w in words:
+        row = db.session.execute(text("""
+            SELECT word FROM (
+                SELECT word, ndoc, word <-> :w AS dist
+                FROM words ORDER BY word <-> :w LIMIT 10
+            ) AS candidates
+            WHERE dist < 0.7
+            ORDER BY dist = 0 DESC, ndoc DESC
+            LIMIT 1
+        """), {"w": w}).first()
+        corrected.append(row.word if row else w)
+    suggestion = " ".join(corrected) if corrected != words else None
+    return render_template("search.html", q=q, tweets=tweets, page=page, suggestion=suggestion)
 
 @app.route("/static/<path:filename>")
 def staticfiles(filename):

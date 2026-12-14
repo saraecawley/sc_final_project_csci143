@@ -4,6 +4,7 @@
     <input name="q" value="{{ q }}" placeholder="Search">
     <button type="submit">Search</button>
   </form>
+  {% if suggestion %}<p>Did you mean <a href="/search?q={{ suggestion|urlencode }}">{{ suggestion }}</a>?</p>{% endif %}
   {% for tweet in tweets %}
     <div>
       <b>{{ tweet.screen_name }}</b> · {{ tweet.created_at }}

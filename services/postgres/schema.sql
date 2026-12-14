@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP on
 
-CREATE EXTENSION rum;
+CREATE EXTENSION rum; CREATE EXTENSION pg_trgm;
 
 BEGIN;
 
@@ -64,3 +64,10 @@ CREATE INDEX tweets_created_at_idx ON tweets(created_at, id_tweets);
 -- IDX B: text search
 CREATE INDEX tweets_text_rum_idx ON tweets
     USING rum(to_tsvector('english', text) rum_tsvector_ops);
+
+-- ROUTE /search
+CREATE TABLE words (
+    word TEXT PRIMARY KEY,
+    ndoc INTEGER NOT NULL CHECK (ndoc > 0)
+);
+CREATE INDEX words_trgm_idx ON words USING gist (word gist_trgm_ops);
