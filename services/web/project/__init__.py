@@ -11,6 +11,8 @@ app.config.from_object("project.config.Config")
 db = SQLAlchemy(app)
 
 # ROUTE /
+
+
 @app.route("/")
 def root():
     page = max(request.args.get("page", 1, type=int), 1)
@@ -24,6 +26,8 @@ def root():
     return render_template("root.html", tweets=tweets, page=page)
 
 # ROUTE /create_account
+
+
 @app.route("/create_account", methods=["GET", "POST"])
 def create_account():
     if request.method == "GET":
@@ -53,6 +57,8 @@ def create_account():
     return redirect("/login")
 
 # ROUTE /login
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
@@ -70,12 +76,16 @@ def login():
     return redirect("/")
 
 # ROUTE /logout
+
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect("/")
 
 # ROUTE /create_message
+
+
 @app.route("/create_message", methods=["GET", "POST"])
 def create_message():
     if "id_users" not in session:
@@ -95,8 +105,11 @@ def create_message():
     return redirect("/")
 
 # ROUTE /search
+
+
 def highlight(s):
     return Markup(str(escape(s)).replace("[[[", "<mark>").replace("]]]", "</mark>"))
+
 
 @app.route("/search")
 def search():
@@ -133,6 +146,7 @@ def search():
         corrected.append(row.word if row else w)
     suggestion = " ".join(corrected) if corrected != words else None
     return render_template("search.html", q=q, tweets=tweets, page=page, suggestion=suggestion)
+
 
 @app.route("/static/<path:filename>")
 def staticfiles(filename):
