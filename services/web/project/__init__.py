@@ -73,6 +73,25 @@ def logout():
     session.clear()
     return redirect("/")
 
+# ROUTE /create_message
+@app.route("/create_message", methods=["GET", "POST"])
+def create_message():
+    if "id_users" not in session:
+        return redirect("/login")
+    if request.method == "GET":
+        return render_template("create_message.html")
+
+    message = request.form["message"].strip()
+    if not message:
+        return render_template("create_message.html", error="Message can't be empty.")
+
+    db.session.execute(text("""
+        INSERT INTO tweets (id_users, created_at, text)
+        VALUES (:id_users, now(), :text)
+    """), {"id_users": session["id_users"], "text": message})
+    db.session.commit()
+    return redirect("/")
+
 @app.route("/static/<path:filename>")
 def staticfiles(filename):
     return send_from_directory(app.config["STATIC_FOLDER"], filename)

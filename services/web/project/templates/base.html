@@ -5,6 +5,7 @@
   <nav>
     <a href="/">Home</a>
     {% if session.username %}
+      <a href="/create_message">New message</a>
       <a href="/logout">Log out</a>
     {% else %}
       <a href="/login">Log in</a>

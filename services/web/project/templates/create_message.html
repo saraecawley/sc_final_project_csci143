@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>New message</h2>
+  {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+  <form method="post">
+    <textarea name="message" rows="4" cols="60"></textarea>
+    <button type="submit">Post</button>
+  </form>
+{% endblock %}
